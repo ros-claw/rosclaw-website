@@ -48,7 +48,7 @@ export default async function StartPage({
           <StartPathSelector initialPath={initialPath} />
         </div>
       </section>
-      <Footer />
+      <Footer showWeChat />
     </main>
   );
 }

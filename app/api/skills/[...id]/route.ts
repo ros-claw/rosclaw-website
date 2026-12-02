@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
+import { loadSkillSnapshot } from "@/lib/registry/server"
+import { acceptsRegistrySnapshot, registrySnapshotHeaders } from "@/lib/registry/snapshot"
 import { createServerClient } from "@supabase/ssr"
 import { isDeepStrictEqual } from "node:util"
 import { authenticateApiKey } from "@/lib/api-key"
@@ -46,10 +48,10 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string[] }> }
 ) {
+  const { id } = await params
+  const fullPath = id.join("/")
   try {
     const supabase = createClient(req)
-    const { id } = await params
-    const fullPath = id.join("/")
 
     // Convert dash format to slash format (e.g., "owner-repo" -> "owner/repo")
     const slashPath = fullPath.replace(/^([^-]+)-(.+)$/, "$1/$2")
@@ -131,6 +133,10 @@ export async function GET(
   } catch (err: any) {
     const kind = registryErrorKind(err)
     console.error("Skill API error:", kind, err)
+    if (acceptsRegistrySnapshot(req.headers)) {
+      const skill = loadSkillSnapshot(fullPath)
+      if (skill) return NextResponse.json(skill, { headers: registrySnapshotHeaders })
+    }
     return NextResponse.json(
       { error: "Registry temporarily unavailable", reason: kind },
       { status: 503, headers: { "Retry-After": "60", "Cache-Control": "no-store" } }

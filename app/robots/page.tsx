@@ -305,7 +305,7 @@ export default function RobotsPage() {
           </div>
         </div>
       </section>
-      <Footer />
+      <Footer showWeChat />
     </main>
   );
 }

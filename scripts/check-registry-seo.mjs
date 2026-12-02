@@ -56,4 +56,23 @@ assert.ok(sourceDescription("long ".repeat(100), "fallback").length <= 180);
 assert.equal(detailMetadata("skills", "uuid-alias", skill).alternates.canonical, "/hub/skills/vendor/camera");
 assert.equal(detailMetadata("skills", "missing", undefined).robots.index, false);
 assert.equal(detailStructuredData("skills", skill)[1].mainEntity.codeRepository, skill.githubRepoUrl);
-console.log("Registry SEO regression checks passed: complete pagination, failures, crawl URLs, taxonomy, source excerpts, and metadata.");
+
+const snapshot = JSON.parse(readFileSync("content/registry-snapshot.json", "utf8"));
+assert.match(snapshot.date, /^\d{4}-\d{2}-\d{2}$/);
+assert.ok(Number.isFinite(Date.parse(snapshot.date)));
+const publicFields = new Set(["id", "name", "display_name", "description", "author_name", "github_repo_url", "github_stars", "category", "tags", "status", "version"]);
+for (const rows of [snapshot.skills, snapshot.mcps]) {
+  assert.ok(rows.length > 0);
+  assert.equal(new Set(rows.map((row) => row.id)).size, rows.length);
+  assert.equal(new Set(rows.map((row) => row.name.toLowerCase())).size, rows.length);
+  for (const row of rows) {
+    assert.equal(row.status, "approved");
+    assert.ok(Object.keys(row).every((key) => publicFields.has(key)));
+    const source = new URL(row.github_repo_url);
+    assert.equal(source.protocol, "https:");
+    assert.ok(["github.com", "registry.modelcontextprotocol.io"].includes(source.hostname));
+    assert.ok(!source.username && !source.password);
+    if (source.hostname === "github.com") assert.equal(source.search, "");
+  }
+}
+console.log("Registry SEO regression checks passed, including approved snapshot sources and unique catalog routes.");

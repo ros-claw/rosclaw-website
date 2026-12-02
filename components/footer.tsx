@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, Github, Mail } from "lucide-react";
 import { CONTACT_EMAIL, GITHUB_URL } from "@/content/shared";
 import { InstitutionLinks } from "@/components/product-home-sections";
+import { WeChatQr } from "@/components/wechat-qr";
 
 const linkGroups = [
   {
@@ -36,7 +37,7 @@ const linkGroups = [
   },
 ] as const;
 
-export function Footer({ locale = "en" }: { locale?: "en" | "zh" }) {
+export function Footer({ locale = "en", showWeChat = false }: { locale?: "en" | "zh"; showWeChat?: boolean }) {
   return (
     <footer className="border-t border-white/10 bg-[#040606]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-16 lg:px-8">
@@ -79,6 +80,7 @@ export function Footer({ locale = "en" }: { locale?: "en" | "zh" }) {
                 <ArrowUpRight className="h-3.5 w-3.5 text-cognitive-cyan" />
               </a>
             </div>
+            {showWeChat && <div className="mt-5"><WeChatQr locale={locale} /></div>}
           </div>
         </div>
 

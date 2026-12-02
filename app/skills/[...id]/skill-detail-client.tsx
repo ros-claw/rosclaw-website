@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { ExpandableSummary } from "@/components/hub/expandable-summary";
 import { RegistryDetailUnavailable } from "@/components/hub/registry-detail-unavailable";
+import { RegistrySnapshotNotice } from "@/components/hub/registry-snapshot-notice";
 import type { SkillDetail } from "@/lib/registry/types";
 import { resolveGitHubMarkdownUrl } from "@/lib/github/source-url";
 
@@ -69,7 +70,7 @@ export function SkillDetailClient({ id, initialSkill, initialLoadError = false, 
       setSkill(initialSkill);
       setLoading(false);
       setNotFound(false);
-      incrementViews(id);
+      if (!initialSkill.snapshotDate) incrementViews(id);
       return;
     }
     if (initialLoadError) {
@@ -88,7 +89,7 @@ export function SkillDetailClient({ id, initialSkill, initialLoadError = false, 
         setNotFound(!failed);
       } else {
         setSkill(item);
-        incrementViews(id);
+        if (!item.snapshotDate) incrementViews(id);
       }
       setLoading(false);
     });
@@ -126,6 +127,7 @@ export function SkillDetailClient({ id, initialSkill, initialLoadError = false, 
               <h1 className="mt-4 break-words text-balance text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl md:text-5xl">{skill.displayName || skill.name}</h1>
               {skill.displayName && skill.displayName !== skill.name && <p className="mt-2 break-words font-mono text-xs text-white/28">{skill.name}</p>}
               <ExpandableSummary text={skill.description} />
+              {skill.snapshotDate && <RegistrySnapshotNotice date={skill.snapshotDate} />}
               <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/35">
                 <span className="inline-flex items-center gap-2"><Github className="h-4 w-4" /> {skill.authorName}</span>
                 <span className="font-mono text-xs">v{skill.version || "—"}</span>

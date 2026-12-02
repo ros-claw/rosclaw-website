@@ -6,6 +6,8 @@ import { canonicalRegistrySourceUrl } from "@/lib/github/source-url"
 import { createPublicRegistryClient, registryErrorKind, withRegistryTimeout } from "@/lib/registry/public-client"
 import { SKILL_LIST_COLUMNS } from "@/lib/registry/list-columns"
 import { readAllRegistryRows } from "@/lib/registry/pagination"
+import { listRegistrySnapshot } from "@/lib/registry/server"
+import { acceptsRegistrySnapshot, registrySnapshotHeaders } from "@/lib/registry/snapshot"
 
 function isOfficial(repoUrl: string | undefined) {
   if (!repoUrl) return false
@@ -111,6 +113,9 @@ export async function GET(req: NextRequest) {
   } catch (err: any) {
     const kind = registryErrorKind(err)
     console.error("Skills API error:", kind, err)
+    if (acceptsRegistrySnapshot(req.headers)) {
+      return NextResponse.json(listRegistrySnapshot("skills", category, search), { headers: registrySnapshotHeaders })
+    }
     return NextResponse.json({ error: "Registry temporarily unavailable", reason: kind }, { status: 503, headers: { "Retry-After": "60", "Cache-Control": "no-store" } })
   }
 }

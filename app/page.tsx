@@ -14,7 +14,7 @@ export default function Home() {
     <main className="relative min-h-screen">
       <HeroSection />
       <ProductHomeSections />
-      <Footer />
+      <Footer showWeChat />
     </main>
   );
 }

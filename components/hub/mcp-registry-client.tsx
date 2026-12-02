@@ -23,6 +23,7 @@ import { REGISTRY_PAGE_SIZE, registryPath } from "@/lib/registry/pagination";
 import { rankedRegistryItems } from "@/lib/registry/discovery";
 import { RegistryPagination } from "./registry-pagination";
 import { RegistryCategories } from "./registry-categories";
+import { RegistrySnapshotNotice } from "./registry-snapshot-notice";
 
 const PAGE_SIZE = REGISTRY_PAGE_SIZE;
 
@@ -139,6 +140,7 @@ function PackageCard({ pkg, number }: { pkg: McpPackageSummary; number: number }
 interface McpRegistryClientProps {
   initialPackages: McpPackageSummary[];
   initialLoadError: boolean;
+  snapshotDate?: string;
   initialPage?: number;
   basePath?: string;
   heading?: string;
@@ -148,6 +150,7 @@ interface McpRegistryClientProps {
 export function McpRegistryClient({
   initialPackages,
   initialLoadError,
+  snapshotDate,
   initialPage = 1,
   basePath = "/hub/mcps",
   heading = "Hardware MCPs",
@@ -209,6 +212,7 @@ export function McpRegistryClient({
               <p className="mt-5 max-w-2xl text-pretty text-base leading-relaxed text-white/50 md:text-lg">
                 {introduction || "Find the typed tools that connect an agent to a robot, sensor, device, or physical system. Inspect every interface before granting hardware access."}
               </p>
+              {snapshotDate && <RegistrySnapshotNotice date={snapshotDate} />}
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
               <Link href="/hub/skills" className="focus-ring inline-flex items-center justify-center gap-2 border border-white/15 px-5 py-3 text-sm text-white/60 transition-colors hover:border-physical-orange/40 hover:text-white">

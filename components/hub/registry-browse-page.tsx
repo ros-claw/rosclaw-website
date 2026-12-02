@@ -17,7 +17,7 @@ const loadBrowse = cache(async (kind: RegistryKind, slug?: string) => {
   const registry = kind === "skills" ? await loadSkills() : await loadMcpPackages();
   const items = slug ? registry.items.filter((item) => matchesRegistryCategory(item, slug)) : registry.items;
   const basePath = `/hub/${kind}${slug ? `/category/${slug}` : ""}`;
-  return { items, available: registry.available, category, basePath };
+  return { items, available: registry.available, snapshotDate: registry.snapshotDate, category, basePath };
 });
 
 export async function registryBrowseMetadata(kind: RegistryKind, query: BrowseQuery, slug?: string): Promise<Metadata> {
@@ -33,7 +33,7 @@ export async function registryBrowseMetadata(kind: RegistryKind, query: BrowseQu
 }
 
 export async function RegistryBrowsePage({ kind, query, slug }: { kind: RegistryKind; query: BrowseQuery; slug?: string }) {
-  const { items, available, category, basePath } = await loadBrowse(kind, slug);
+  const { items, available, snapshotDate, category, basePath } = await loadBrowse(kind, slug);
   const page = parseRegistryPage(query.page);
   if (available && ((slug && !items.length) || page > Math.max(1, Math.ceil(items.length / REGISTRY_PAGE_SIZE)))) notFound();
   const visible = rankedRegistryItems(items).slice((page - 1) * REGISTRY_PAGE_SIZE, page * REGISTRY_PAGE_SIZE);
@@ -47,7 +47,7 @@ export async function RegistryBrowsePage({ kind, query, slug }: { kind: Registry
   return <>
     {available && <RegistryJsonLd data={schema} />}
     {kind === "skills"
-      ? <SkillRegistryClient initialSkills={items as Awaited<ReturnType<typeof loadSkills>>["items"]} initialLoadError={!available} initialPage={page} basePath={basePath} heading={title} introduction={category?.description} />
-      : <McpRegistryClient initialPackages={items as Awaited<ReturnType<typeof loadMcpPackages>>["items"]} initialLoadError={!available} initialPage={page} basePath={basePath} heading={title} introduction={category?.description} />}
+      ? <SkillRegistryClient initialSkills={items as Awaited<ReturnType<typeof loadSkills>>["items"]} initialLoadError={!available} snapshotDate={snapshotDate} initialPage={page} basePath={basePath} heading={title} introduction={category?.description} />
+      : <McpRegistryClient initialPackages={items as Awaited<ReturnType<typeof loadMcpPackages>>["items"]} initialLoadError={!available} snapshotDate={snapshotDate} initialPage={page} basePath={basePath} heading={title} introduction={category?.description} />}
   </>;
 }

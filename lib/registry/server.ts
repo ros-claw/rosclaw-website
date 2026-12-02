@@ -15,6 +15,7 @@ import { normalizePublicHttpsUrl } from "@/lib/security/public-url";
 import { canonicalRegistrySourceUrl } from "@/lib/github/source-url";
 import { readAllRegistryRows } from "@/lib/registry/pagination";
 import { itemCategories, matchesRegistryCategory, type RegistryKind, type RegistrySummary } from "@/lib/registry/discovery";
+import { findRegistrySnapshotRow, registrySnapshotDate, registrySnapshotRows } from "@/lib/registry/snapshot";
 
 type RegistryRow = Record<string, unknown>;
 
@@ -118,9 +119,28 @@ function skillSummary(row: RegistryRow): SkillSummary {
   };
 }
 
+function snapshotList<T>(kind: RegistryKind, summarize: (row: RegistryRow) => T): RegistryLoad<T> {
+  return {
+    items: registrySnapshotRows(kind).map((row) => summarize({ ...row })),
+    available: true,
+    snapshotDate: registrySnapshotDate,
+  };
+}
+
+export function listRegistrySnapshot(kind: RegistryKind, category: string | null, search: string | null) {
+  const query = search?.toLowerCase();
+  const rows = registrySnapshotRows(kind).filter((row) => {
+    if (category && category !== "all" && (kind === "mcps" || row.category !== category)) return false;
+    return !query || row.name.toLowerCase().includes(query) || row.description.toLowerCase().includes(query);
+  });
+  return kind === "skills"
+    ? rows.map((row) => ({ ...skillSummary({ ...row }), status: row.status, snapshotDate: registrySnapshotDate }))
+    : rows.map((row) => ({ ...mcpSummary({ ...row }), status: row.status, verified: false, snapshotDate: registrySnapshotDate }));
+}
+
 export const loadMcpPackages = cache(async (): Promise<RegistryLoad<McpPackageSummary>> => {
   const supabase = client();
-  if (!supabase) return { items: [], available: false };
+  if (!supabase) return snapshotList("mcps", mcpSummary);
   const { data, error } = await withRegistryTimeout(readAllRegistryRows<RegistryRow>((from, to, signal) => supabase
     .from("mcp_packages")
     .select(MCP_LIST_COLUMNS, { count: "exact" })
@@ -130,7 +150,7 @@ export const loadMcpPackages = cache(async (): Promise<RegistryLoad<McpPackageSu
     .then((data) => ({ data, error: null })).catch((error) => ({ data: null, error }));
   if (error) {
     console.error("MCP registry SSR load failed:", error.message);
-    return { items: [], available: false };
+    return snapshotList("mcps", mcpSummary);
   }
   const items = ((data ?? []) as RegistryRow[]).map(mcpSummary);
   return { items, available: true };
@@ -138,7 +158,7 @@ export const loadMcpPackages = cache(async (): Promise<RegistryLoad<McpPackageSu
 
 export const loadSkills = cache(async (): Promise<RegistryLoad<SkillSummary>> => {
   const supabase = client();
-  if (!supabase) return { items: [], available: false };
+  if (!supabase) return snapshotList("skills", skillSummary);
   const { data, error } = await withRegistryTimeout(readAllRegistryRows<RegistryRow>((from, to, signal) => supabase
     .from("skills")
     .select(SKILL_LIST_COLUMNS, { count: "exact" })
@@ -148,7 +168,7 @@ export const loadSkills = cache(async (): Promise<RegistryLoad<SkillSummary>> =>
     .then((data) => ({ data, error: null })).catch((error) => ({ data: null, error }));
   if (error) {
     console.error("Skill registry SSR load failed:", error.message);
-    return { items: [], available: false };
+    return snapshotList("skills", skillSummary);
   }
   const items = ((data ?? []) as RegistryRow[]).map(skillSummary);
   return { items, available: true };
@@ -156,29 +176,45 @@ export const loadSkills = cache(async (): Promise<RegistryLoad<SkillSummary>> =>
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export async function loadRelatedRegistryItems(item: RegistrySummary, kind: RegistryKind) {
-  const supabase = client();
-  if (!supabase) return [];
+export async function loadRelatedRegistryItems(item: RegistrySummary & { snapshotDate?: string }, kind: RegistryKind) {
+  const supabase = item.snapshotDate ? null : client();
   const categories = itemCategories(item).filter((category) => category.slug !== "other");
   if (!categories.length) return [];
   const load = async (candidateKind: RegistryKind) => {
+    const summarize = candidateKind === "skills" ? skillSummary : mcpSummary;
+    const related = (candidates: RegistrySummary[]) => candidates
+      .filter((candidate) => candidate.name !== item.name && categories.some((category) => matchesRegistryCategory(candidate, category.slug)))
+      .slice(0, 3).map((candidate) => ({ kind: candidateKind, item: candidate }));
+    if (!supabase) {
+      return related(snapshotList<RegistrySummary>(candidateKind, summarize).items
+        .sort((a, b) => (b.githubStars || 0) - (a.githubStars || 0)));
+    }
     const table = candidateKind === "skills" ? "skills" : "mcp_packages";
     let query = supabase.from(table).select((candidateKind === "skills" ? SKILL_LIST_COLUMNS : MCP_LIST_COLUMNS) as string)
       .eq("status", "approved").order("github_stars", { ascending: false }).order("id", { ascending: true }).limit(80);
     if (candidateKind === kind && item.category) query = query.eq("category", item.category);
     const { data, error } = await withRegistryTimeout(query).catch(() => ({ data: null, error: true }));
     if (error) return [];
-    return ((data || []) as unknown as RegistryRow[]).map((row) => candidateKind === "skills" ? skillSummary(row) : mcpSummary(row))
-      .filter((candidate) => candidate.name !== item.name && categories.some((category) => matchesRegistryCategory(candidate, category.slug)))
-      .slice(0, 3).map((candidate) => ({ kind: candidateKind, item: candidate }));
+    return related(((data || []) as unknown as RegistryRow[]).map(summarize));
   };
   return (await Promise.all([load(kind), load(kind === "skills" ? "mcps" : "skills")])).flat();
+}
+
+export function loadMcpSnapshot(identifier: string): McpPackageDetail | undefined {
+  const row = findRegistrySnapshotRow("mcps", [identifier]);
+  if (row) return { ...mcpSummary({ ...row }), status: row.status, snapshotDate: registrySnapshotDate };
+}
+
+export function loadSkillSnapshot(identifier: string): SkillDetail | undefined {
+  const names = [identifier, identifier.replace(/^([^-]+)-(.+)$/, "$1/$2")];
+  const row = findRegistrySnapshotRow("skills", names);
+  if (row) return { ...skillSummary({ ...row }), status: row.status, snapshotDate: registrySnapshotDate };
 }
 
 export const loadMcpPackage = cache(
   async (identifier: string): Promise<McpPackageDetail | null | undefined> => {
     const supabase = client();
-    if (!supabase) return undefined;
+    if (!supabase) return loadMcpSnapshot(identifier);
     let result = await withRegistryTimeout(supabase
       .from("mcp_packages")
       .select("*")
@@ -195,7 +231,7 @@ export const loadMcpPackage = cache(
     }
     if (result.error) {
       console.error("MCP package SSR load failed:", result.error.message);
-      return undefined;
+      return loadMcpSnapshot(identifier);
     }
     if (!result.data) return null;
     const row = result.data as RegistryRow;
@@ -211,7 +247,7 @@ export const loadMcpPackage = cache(
 export const loadSkill = cache(
   async (identifier: string): Promise<SkillDetail | null | undefined> => {
     const supabase = client();
-    if (!supabase) return undefined;
+    if (!supabase) return loadSkillSnapshot(identifier);
     const names = [identifier];
     const slashName = identifier.replace(/^([^-]+)-(.+)$/, "$1/$2");
     if (slashName !== identifier) names.push(slashName);
@@ -226,7 +262,7 @@ export const loadSkill = cache(
         .maybeSingle()).catch((error) => ({ data: null, error }));
       if (result.error) {
         console.error("Skill SSR load failed:", result.error.message);
-        return undefined;
+        return loadSkillSnapshot(identifier);
       }
       if (result.data) {
         row = result.data as RegistryRow;
@@ -242,7 +278,7 @@ export const loadSkill = cache(
         .maybeSingle()).catch((error) => ({ data: null, error }));
       if (result.error) {
         console.error("Skill SSR load failed:", result.error.message);
-        return undefined;
+        return loadSkillSnapshot(identifier);
       }
       row = result.data as RegistryRow | null;
     }

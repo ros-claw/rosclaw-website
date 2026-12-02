@@ -22,6 +22,7 @@ import { REGISTRY_PAGE_SIZE, registryPath } from "@/lib/registry/pagination";
 import { rankedRegistryItems } from "@/lib/registry/discovery";
 import { RegistryPagination } from "./registry-pagination";
 import { RegistryCategories } from "./registry-categories";
+import { RegistrySnapshotNotice } from "./registry-snapshot-notice";
 
 const PAGE_SIZE = REGISTRY_PAGE_SIZE;
 
@@ -116,6 +117,7 @@ function SkillCard({ skill, number }: { skill: SkillSummary; number: number }) {
 interface SkillRegistryClientProps {
   initialSkills: SkillSummary[];
   initialLoadError: boolean;
+  snapshotDate?: string;
   initialPage?: number;
   basePath?: string;
   heading?: string;
@@ -125,6 +127,7 @@ interface SkillRegistryClientProps {
 export function SkillRegistryClient({
   initialSkills,
   initialLoadError,
+  snapshotDate,
   initialPage = 1,
   basePath = "/hub/skills",
   heading = "Skills",
@@ -187,6 +190,7 @@ export function SkillRegistryClient({
               <p className="mt-5 max-w-2xl text-pretty text-base leading-relaxed text-white/50 md:text-lg">
                 {introduction || "Find versioned task policies for embodied agents. Inspect the declared body profiles, dependencies, and operating assumptions before deployment."}
               </p>
+              {snapshotDate && <RegistrySnapshotNotice date={snapshotDate} />}
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
               <Link href="/hub/mcps" className="focus-ring inline-flex items-center justify-center gap-2 border border-white/15 px-5 py-3 text-sm text-white/60 transition-colors hover:border-cognitive-cyan/40 hover:text-white">

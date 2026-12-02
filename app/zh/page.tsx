@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function ChineseHome() {
-  return <main className="relative min-h-screen"><HeroSection locale="zh"/><ProductHomeSections locale="zh"/><Footer locale="zh"/></main>;
+  return <main className="relative min-h-screen"><HeroSection locale="zh"/><ProductHomeSections locale="zh"/><Footer locale="zh" showWeChat /></main>;
 }

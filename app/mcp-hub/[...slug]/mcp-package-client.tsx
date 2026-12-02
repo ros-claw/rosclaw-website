@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { ExpandableSummary } from "@/components/hub/expandable-summary";
 import { RegistryDetailUnavailable } from "@/components/hub/registry-detail-unavailable";
+import { RegistrySnapshotNotice } from "@/components/hub/registry-snapshot-notice";
 import type { McpPackageDetail } from "@/lib/registry/types";
 import { resolveGitHubMarkdownUrl } from "@/lib/github/source-url";
 
@@ -73,7 +74,7 @@ export function McpPackageClient({ id, initialPackage, initialLoadError = false,
       setPackageData(initialPackage);
       setLoading(false);
       setNotFound(false);
-      incrementViews(id);
+      if (!initialPackage.snapshotDate) incrementViews(id);
       return;
     }
     if (initialLoadError) {
@@ -92,7 +93,7 @@ export function McpPackageClient({ id, initialPackage, initialLoadError = false,
         setNotFound(!failed);
       } else {
         setPackageData(item);
-        incrementViews(id);
+        if (!item.snapshotDate) incrementViews(id);
       }
       setLoading(false);
     });
@@ -131,6 +132,7 @@ export function McpPackageClient({ id, initialPackage, initialLoadError = false,
               </div>
               <h1 className="mt-4 break-words text-balance font-mono text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl md:text-5xl">{packageData.name}</h1>
               <ExpandableSummary text={packageData.description} />
+              {packageData.snapshotDate && <RegistrySnapshotNotice date={packageData.snapshotDate} />}
               <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/35">
                 <span className="inline-flex items-center gap-2"><Github className="h-4 w-4" /> {packageData.authorName}</span>
                 <span className="font-mono text-xs">v{packageData.version || "—"}</span>

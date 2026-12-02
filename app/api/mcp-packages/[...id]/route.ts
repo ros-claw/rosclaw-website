@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
+import { loadMcpSnapshot } from "@/lib/registry/server"
+import { acceptsRegistrySnapshot, registrySnapshotHeaders } from "@/lib/registry/snapshot"
 import { createServerClient } from "@supabase/ssr"
 import { isDeepStrictEqual } from "node:util"
 import { authenticateApiKey } from "@/lib/api-key"
@@ -49,10 +51,10 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string[] }> }
 ) {
+  const { id } = await params
+  const fullPath = id.join("/")
   try {
     const supabase = createClient(req)
-    const { id } = await params
-    const fullPath = id.join("/")
 
     // Name is the canonical public path. Only UUID paths need an ID fallback.
     let { data, error } = await withRegistryTimeout(supabase
@@ -138,6 +140,10 @@ export async function GET(
   } catch (err: any) {
     const kind = registryErrorKind(err)
     console.error("MCP Package API error:", kind, err)
+    if (acceptsRegistrySnapshot(req.headers)) {
+      const pkg = loadMcpSnapshot(fullPath)
+      if (pkg) return NextResponse.json({ ...pkg, verified: false }, { headers: registrySnapshotHeaders })
+    }
     return NextResponse.json(
       { error: "Registry temporarily unavailable", reason: kind },
       { status: 503, headers: { "Retry-After": "60", "Cache-Control": "no-store" } }

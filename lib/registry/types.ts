@@ -21,6 +21,7 @@ export interface McpPackageSummary {
 }
 
 export interface McpPackageDetail extends McpPackageSummary {
+  snapshotDate?: string;
   longDescription?: string;
   readmeContent?: string;
   status?: string;
@@ -47,6 +48,7 @@ export interface SkillSummary {
 }
 
 export interface SkillDetail extends SkillSummary {
+  snapshotDate?: string;
   longDescription?: string;
   readmeContent?: string;
   authorUrl?: string;
@@ -55,6 +57,7 @@ export interface SkillDetail extends SkillSummary {
 }
 
 export interface RegistryLoad<T> {
+  snapshotDate?: string;
   items: T[];
   available: boolean;
 }

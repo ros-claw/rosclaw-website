@@ -13,6 +13,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { EmailLink } from "@/components/email-link";
+import { WeChatQr } from "@/components/wechat-qr";
 import { githubDocLinks } from "@/content/cli";
 import { CONTACT_EMAIL, GITHUB_URL } from "@/content/shared";
 
@@ -218,6 +219,9 @@ export default function DocsPage() {
               <Mail className="w-4 h-4" />
               Contact
             </EmailLink>
+          </div>
+          <div className="mt-8">
+            <WeChatQr />
           </div>
         </motion.div>
       </div>
