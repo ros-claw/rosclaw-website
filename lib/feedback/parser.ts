@@ -1,5 +1,4 @@
-import { Readable } from "node:stream";
-import * as tar from "tar";
+import { entries } from "tar";
 import { feedbackEventSchema, feedbackManifestSchema } from "./schema";
 import { FEEDBACK_ATTACHMENT_TYPES } from "./constants";
 import type { ParsedFeedbackBundle, FeedbackAttachment, FeedbackEvent } from "./types";
@@ -77,29 +76,12 @@ export async function parseBundle(buffer: Buffer): Promise<ParsedFeedbackBundle>
 }
 
 async function extractTarGz(buffer: Buffer): Promise<Record<string, Buffer>> {
-  const files: Record<string, Buffer> = {};
-
-  await new Promise<void>((resolve, reject) => {
-    const parser = new tar.Parser();
-
-    parser.on("entry", (entry: tar.ReadEntry) => {
-      if (entry.type === "File") {
-        const chunks: Buffer[] = [];
-        entry.on("data", (chunk: Buffer) => chunks.push(chunk));
-        entry.on("end", () => {
-          files[entry.path] = Buffer.concat(chunks);
-        });
-      } else {
-        entry.resume();
-      }
-    });
-
-    parser.on("end", resolve);
-    parser.on("error", reject);
-
-    Readable.from(buffer).pipe(parser);
-  });
-
+  const files: Record<string, Buffer> = Object.create(null);
+  for await (const entry of entries(buffer)) {
+    if (entry.type === "File") {
+      files[entry.path] = Buffer.from(await entry.bytes());
+    }
+  }
   return files;
 }
 
