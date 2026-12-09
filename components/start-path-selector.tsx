@@ -25,7 +25,9 @@ const paths = {
     commit: releaseManifest.stable.commit,
     outcome: "TASK_VERIFIED receipt plus an explainable evidence trace.",
     commands: [
-      "curl -sSL https://rosclaw.io/get | bash",
+      "curl -fsSL https://rosclaw.io/get -o rosclaw-install.sh",
+      "bash rosclaw-install.sh",
+      'export PATH="$HOME/.local/bin:$PATH"',
       "rosclaw firstboot --yes --profile offline --no-telemetry",
       "rosclaw demo run ur5e-reach",
       "rosclaw explain latest",
@@ -44,7 +46,9 @@ const paths = {
     commit: releaseManifest.main.commit,
     outcome: "A healthy agentd runtime and interactive rosclaw-tui mission session.",
     commands: [
-      "curl -fsSL https://rosclaw.io/get-main | bash",
+      "curl -fsSL https://rosclaw.io/get-main -o rosclaw-install.sh",
+      "bash rosclaw-install.sh",
+      'export PATH="$HOME/.local/bin:$PATH"',
       "rosclaw firstboot --yes --profile offline --no-telemetry",
       "rosclaw agentd init",
       "rosclaw agentd doctor",
