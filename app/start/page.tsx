@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 
 const allowedPaths = new Set<StartPath>([
   "simulation",
+  "preview",
   "native-agent",
   "robot",
   "external-agent",
@@ -31,21 +32,20 @@ export default async function StartPage({
 
   return (
     <main className="min-h-screen bg-[#060809]">
-      <section className="runtime-grid border-b border-white/[0.08] px-4 pb-20 pt-28 sm:px-6 lg:px-8">
+      <section className="border-b border-white/[0.08] px-4 pb-20 pt-24 sm:pt-36 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-10 grid gap-6 lg:grid-cols-[0.75fr_1.25fr] lg:items-end">
+          <div className="mb-6 grid gap-4 sm:mb-10 sm:gap-6 lg:grid-cols-[0.75fr_1.25fr] lg:items-end">
             <div>
-              <p className="section-kicker">Start ROSClaw</p>
-              <h1 className="mt-4 text-4xl font-semibold text-white sm:text-5xl">
-                Choose your first outcome.
+              <p className="section-kicker">Installation</p>
+              <h1 className="mt-4 text-4xl font-medium tracking-[-0.045em] sm:text-5xl">
+                Start with ROSClaw.
               </h1>
             </div>
             <p className="max-w-2xl text-base leading-relaxed text-white/55 lg:justify-self-end lg:text-lg">
-              Stable runs the evidence-backed simulation snapshot. Main unlocks the
-              Native Agent frontier. Every path names its success output and limitation.
+              Run a UR5e simulation with the default Alpha installer or try 1.5 from source.
             </p>
           </div>
-          <StartPathSelector initialPath={initialPath} />
+          <StartPathSelector key={initialPath} initialPath={initialPath} />
         </div>
       </section>
       <Footer showWeChat />

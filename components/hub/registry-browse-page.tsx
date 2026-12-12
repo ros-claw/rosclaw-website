@@ -7,6 +7,7 @@ import { matchesRegistryCategory, rankedRegistryItems, registryCategories, sourc
 import { parseRegistryPage, registryPageUrl, registryPath, REGISTRY_PAGE_SIZE } from "@/lib/registry/pagination";
 import { SkillRegistryClient } from "./skill-registry-client";
 import { McpRegistryClient } from "./mcp-registry-client";
+import { Footer } from "@/components/footer";
 import { RegistryJsonLd } from "./registry-jsonld";
 
 export type BrowseQuery = { page?: string | string[] };
@@ -49,5 +50,6 @@ export async function RegistryBrowsePage({ kind, query, slug }: { kind: Registry
     {kind === "skills"
       ? <SkillRegistryClient initialSkills={items as Awaited<ReturnType<typeof loadSkills>>["items"]} initialLoadError={!available} snapshotDate={snapshotDate} initialPage={page} basePath={basePath} heading={title} introduction={category?.description} />
       : <McpRegistryClient initialPackages={items as Awaited<ReturnType<typeof loadMcpPackages>>["items"]} initialLoadError={!available} snapshotDate={snapshotDate} initialPage={page} basePath={basePath} heading={title} introduction={category?.description} />}
+    <Footer showWeChat />
   </>;
 }

@@ -8,14 +8,17 @@ import {
   Check,
   Copy,
   MonitorPlay,
+  GitBranch,
   PackageOpen,
 } from "lucide-react";
 import { releaseManifest, shortCommit } from "@/content/release-manifest";
 
+import { preview, previewDoc } from "@/content/preview";
+
 const paths = {
   simulation: {
     icon: MonitorPlay,
-    label: "No robot",
+    label: "Simulation",
     title: "Run the first verified receipt",
     status: "Simulation Verified",
     description:
@@ -33,15 +36,35 @@ const paths = {
       "rosclaw explain latest",
     ],
   },
+  preview: {
+    icon: GitBranch,
+    label: "1.5 preview",
+    title: "Try the lightweight Python Core",
+    status: "Source preview",
+    description: "Start in an empty directory with Git and Python 3.11–3.13. Use a separate virtual environment to inspect the CLI and the external agent interface.",
+    limitation: "This preview retires the embedded Native Agent. MuJoCo, MCAP recording and the dashboard are optional. The default installer still uses the Alpha snapshot.",
+    channel: `v${preview.version} Preview`,
+    commit: preview.commit,
+    outcome: `The CLI reports version ${preview.version}. No hardware connection is needed.`,
+    commands: [
+      "git clone https://github.com/ros-claw/rosclaw.git",
+      "cd rosclaw",
+      `git checkout --detach ${preview.commit}`,
+      "python3 -m venv .venv",
+      ". .venv/bin/activate",
+      "python -m pip install .",
+      "rosclaw --version",
+    ],
+  },
   "native-agent": {
     icon: BrainCircuit,
-    label: "Try Native Agent",
+    label: "Native (legacy)",
     title: "Run the first body-aware mission",
     status: "Main Experimental",
     description:
       "Install the pinned Main snapshot, initialize the local Agent daemon, check its runtime, and enter mission chat in simulation.",
     limitation:
-      "This surface is newer than Stable Alpha. Keep execution in SIMULATION while evaluating it.",
+      "This pinned Main snapshot predates 1.5. Keep execution in SIMULATION while evaluating it.",
     channel: "Main Experimental",
     commit: releaseManifest.main.commit,
     outcome: "A healthy agentd runtime and interactive rosclaw-tui mission session.",
@@ -95,7 +118,7 @@ const paths = {
   },
   publisher: {
     icon: PackageOpen,
-    label: "I publish hardware",
+    label: "Publish assets",
     title: "Validate a Hub asset before publishing",
     status: "Experimental Publisher",
     description:
@@ -118,29 +141,32 @@ export type StartPath = keyof typeof paths;
 
 export function StartPathSelector({ initialPath }: { initialPath: StartPath }) {
   const [selected, setSelected] = useState<StartPath>(initialPath);
+  const [copyError, setCopyError] = useState(false);
   const [copied, setCopied] = useState<number | null>(null);
   const path = paths[selected];
 
   const copyCommand = async (command: string, index: number) => {
     try {
+      setCopyError(false);
       await navigator.clipboard.writeText(command);
       setCopied(index);
       window.setTimeout(() => setCopied(null), 1400);
     } catch {
+      setCopyError(true);
       setCopied(null);
     }
   };
 
   return (
     <div>
-      <div className="mb-5 grid border border-white/10 bg-[#050708] sm:grid-cols-2">
-        <div className="border-b border-white/10 p-4 sm:border-b-0 sm:border-r"><p className="runtime-label">Stable Alpha · evidence-backed</p><p className="mt-2 font-mono text-xs text-white/62">v{releaseManifest.stable.version} · {shortCommit(releaseManifest.stable.commit)}</p></div>
-        <div className="p-4"><p className="runtime-label">Main · Native Agent frontier</p><p className="mt-2 font-mono text-xs text-white/62">v{releaseManifest.main.version} · {shortCommit(releaseManifest.main.commit)}</p></div>
-      </div>
+      <p className="mb-6 text-sm text-white/70">
+        Default installer · v{releaseManifest.stable.version} Alpha · {shortCommit(releaseManifest.stable.commit)}
+        <a className="inline-block sm:ml-4 text-cognitive-cyan hover:text-white" href={previewDoc("INSTALL.md")}>1.5 install and migration guide ↗</a>
+      </p>
       <div
-        role="tablist"
+        role="group"
         aria-label="Choose a ROSClaw start path"
-        className="grid border border-white/10 bg-[#050708] sm:grid-cols-2 lg:grid-cols-5"
+        className="grid grid-cols-2 overflow-hidden rounded-t-xl border border-white/10 bg-[#0c0d0f] sm:grid-cols-3 lg:grid-cols-6"
       >
         {(Object.entries(paths) as [StartPath, (typeof paths)[StartPath]][]).map(
           ([id, item], index) => {
@@ -150,19 +176,19 @@ export function StartPathSelector({ initialPath }: { initialPath: StartPath }) {
               <button
                 key={id}
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-pressed={active}
                 aria-controls="start-path-panel"
                 onClick={() => {
                   setSelected(id);
+                  setCopyError(false);
                   setCopied(null);
                 }}
-                className={`focus-ring relative flex min-h-[88px] items-center gap-3 border-b border-white/10 px-4 py-4 text-left transition-colors sm:border-r lg:border-b-0 ${
-                  index === 4 ? "sm:border-r-0" : ""
-                } ${active ? "bg-white/[0.07] text-white" : "text-white/50 hover:bg-white/[0.03] hover:text-white"}`}
+                className={`focus-ring relative flex min-h-[58px] items-center gap-2 border-b border-white/10 px-3 py-2 text-left transition-colors border-r lg:min-h-[76px] lg:border-b-0 ${
+                  index === 5 ? "border-r-0" : ""
+                } ${active ? "bg-white/[0.07] text-white" : "text-white/70 hover:bg-white/[0.03] hover:text-white"}`}
               >
                 <Icon className={`h-5 w-5 shrink-0 ${active ? "text-cognitive-cyan" : ""}`} />
-                <span className="text-sm font-medium leading-snug">{item.label}</span>
+                <span className="text-[13px] font-medium leading-snug sm:text-sm">{item.label}</span>
                 {active && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-cognitive-cyan" />}
               </button>
             );
@@ -172,8 +198,8 @@ export function StartPathSelector({ initialPath }: { initialPath: StartPath }) {
 
       <section
         id="start-path-panel"
-        role="tabpanel"
-        className="grid border-x border-b border-white/10 bg-[#070a0b] lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]"
+        aria-label={path.label}
+        className="grid rounded-b-xl border-x border-b border-white/10 bg-[#070a0b] lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]"
       >
         <div className="border-b border-white/10 p-6 sm:p-8 lg:border-b-0 lg:border-r">
           <p className="font-mono text-[10px] uppercase text-cognitive-cyan">
@@ -195,24 +221,24 @@ export function StartPathSelector({ initialPath }: { initialPath: StartPath }) {
           </div>
         </div>
 
-        <div className="p-4 sm:p-8">
+        <div className="min-w-0 p-4 sm:p-8">
           <div className="flex items-center justify-between border-b border-white/10 pb-4">
-            <p className="font-mono text-[10px] uppercase text-white/40">Run in order</p>
-            <p className="font-mono text-[9px] uppercase text-white/25">
-              Commands contract-tested
+            <p className="font-mono text-[10px] uppercase text-white/65">Run in order</p>
+            <p className="font-mono text-[9px] uppercase text-white/60">
+              {selected === "preview" ? "Bash · From source" : "Bash · Local"}
             </p>
           </div>
           <ol className="divide-y divide-white/[0.08]">
             {path.commands.map((command, index) => (
               <li key={command} className="grid grid-cols-[28px_minmax(0,1fr)_36px] items-center gap-2 py-4">
-                <span className="font-mono text-[10px] text-white/25">0{index + 1}</span>
+                <span className="font-mono text-[10px] text-white/60">0{index + 1}</span>
                 <code className="min-w-0 whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-cognitive-cyan sm:text-sm">
                   {command}
                 </code>
                 <button
                   type="button"
                   onClick={() => copyCommand(command, index)}
-                  className="focus-ring flex h-9 w-9 items-center justify-center text-white/40 transition-colors hover:bg-white/[0.06] hover:text-white"
+                  className="focus-ring flex h-9 w-9 items-center justify-center text-white/65 transition-colors hover:bg-white/[0.06] hover:text-white"
                   aria-label={copied === index ? "Command copied" : `Copy command ${index + 1}`}
                   title={copied === index ? "Copied" : "Copy command"}
                 >
@@ -225,6 +251,7 @@ export function StartPathSelector({ initialPath }: { initialPath: StartPath }) {
               </li>
             ))}
           </ol>
+          {copyError && <p role="status" className="text-sm text-white/70">Select the command to copy it manually.</p>}
           <span className="sr-only" aria-live="polite">
             {copied === null ? "" : "Command copied"}
           </span>

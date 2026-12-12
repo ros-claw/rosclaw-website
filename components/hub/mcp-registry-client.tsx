@@ -3,15 +3,12 @@
 import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import {
-  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
-  ChevronDown,
   Cpu,
   Github,
   Layers3,
-  Plus,
   Search,
   ShieldCheck,
   Star,
@@ -23,7 +20,7 @@ import { REGISTRY_PAGE_SIZE, registryPath } from "@/lib/registry/pagination";
 import { rankedRegistryItems } from "@/lib/registry/discovery";
 import { RegistryPagination } from "./registry-pagination";
 import { RegistryCategories } from "./registry-categories";
-import { RegistrySnapshotNotice } from "./registry-snapshot-notice";
+import { RegistryHero } from "./registry-hero";
 
 const PAGE_SIZE = REGISTRY_PAGE_SIZE;
 
@@ -55,7 +52,7 @@ function formatDate(value?: string) {
 }
 
 function searchableText(pkg: McpPackageSummary) {
-  return [pkg.name, pkg.description, pkg.authorName, pkg.category, pkg.robotType, ...(pkg.tags || []), ...(pkg.tools || []).map((tool) => tool.name)]
+  return [pkg.githubRepoUrl, pkg.name, pkg.description, pkg.authorName, pkg.category, pkg.robotType, ...(pkg.tags || []), ...(pkg.tools || []).map((tool) => tool.name)]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
@@ -81,13 +78,13 @@ function PackageCard({ pkg, number }: { pkg: McpPackageSummary; number: number }
     <Link
       href={`/hub/mcps/${registryPath(pkg.name)}`}
       prefetch={false}
-      className="focus-ring group flex min-h-[320px] min-w-0 flex-col overflow-hidden border border-white/10 bg-[#080b0c] p-6 transition-colors hover:border-cognitive-cyan/40 hover:bg-cognitive-cyan/[0.025]"
+      className="focus-ring group flex min-h-[280px] min-w-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-[#101113] p-6 transition-colors hover:border-cognitive-cyan/40 hover:bg-cognitive-cyan/[0.025]"
     >
       <div className="flex items-start justify-between gap-4">
-        <span className="font-mono text-[9px] tracking-[0.16em] text-white/25">MCP-{String(number).padStart(3, "0")}</span>
+        <span className="font-mono text-[11px] tracking-[0.16em] text-white/65">MCP-{String(number).padStart(3, "0")}</span>
         <div className="flex flex-wrap justify-end gap-1.5">
-          {pkg.officialPublisher && <span className="border border-emerald-400/25 bg-emerald-400/[0.04] px-2 py-1 font-mono text-[8px] uppercase text-emerald-300">Official</span>}
-          {manifestValidated && <span title="The registry found validation evidence; this is not physical execution verification." className="inline-flex items-center gap-1 border border-white/15 px-2 py-1 font-mono text-[8px] uppercase text-white/55"><CheckCircle2 className="h-3 w-3" /> Manifest</span>}
+          {pkg.officialPublisher && <span className="border border-emerald-400/25 bg-emerald-400/[0.04] px-2 py-1 font-mono text-[10px] uppercase text-emerald-300">Official</span>}
+          {manifestValidated && <span title="The registry found validation evidence; this is not physical execution verification." className="inline-flex items-center gap-1 border border-white/15 px-2 py-1 font-mono text-[10px] uppercase text-white/55"><CheckCircle2 className="h-3 w-3" /> Manifest</span>}
         </div>
       </div>
 
@@ -99,38 +96,38 @@ function PackageCard({ pkg, number }: { pkg: McpPackageSummary; number: number }
           <h2 className="line-clamp-2 break-words text-lg font-semibold leading-snug text-white transition-colors group-hover:text-cognitive-cyan">
             {pkg.name}
           </h2>
-          <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-white/35">
+          <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-white/65">
             <Github className="h-3 w-3" /> {pkg.authorName || "Community publisher"}
           </p>
         </div>
       </div>
 
-      <p className="mt-5 line-clamp-3 text-sm leading-relaxed text-white/48">{pkg.description || "No interface description provided."}</p>
+      <p className="mt-5 line-clamp-3 text-sm leading-relaxed text-white/65">{pkg.description || "No interface description provided."}</p>
 
-      <dl className="mt-6 grid grid-cols-2 border-y border-white/[0.08] py-4 font-mono text-[9px] uppercase tracking-[0.11em]">
+      {(pkg.lastSyncedAt || pkg.githubUpdatedAt) && <dl className="mt-6 grid grid-cols-2 border-y border-white/[0.08] py-4 font-mono text-[11px] uppercase tracking-[0.11em]">
         <div>
-          <dt className="text-white/25">Source updated</dt>
+          <dt className="text-white/65">Source updated</dt>
           <dd className="mt-1 text-cognitive-cyan">{formatDate(pkg.githubUpdatedAt)}</dd>
         </div>
         <div>
-          <dt className="text-white/25">Registry synced</dt>
+          <dt className="text-white/65">Registry synced</dt>
           <dd className={`mt-1 truncate ${isFresh(pkg.lastSyncedAt) ? "text-emerald-300" : "text-white/60"}`}>{formatDate(pkg.lastSyncedAt)}</dd>
         </div>
-      </dl>
+      </dl>}
 
       <div className="mt-4 flex min-h-6 flex-wrap gap-1.5">
-        {tags.slice(0, 3).map((tag) => (
-          <span key={tag} className="border border-white/[0.08] px-2 py-1 text-[10px] text-white/35">{tag}</span>
+        {tags.filter((tag) => !["github-discovery", "physical-ai"].includes(tag)).slice(0, 3).map((tag) => (
+          <span key={tag} className="border border-white/[0.08] px-2 py-1 text-[10px] text-white/65">{tag}</span>
         ))}
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-4 pt-6 text-xs text-white/30">
+      <div className="mt-auto flex items-center justify-between gap-4 pt-6 text-xs text-white/65">
         <span className="flex items-center gap-4">
           <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5" /> {pkg.githubStars || 0}</span>
-          <span className="inline-flex items-center gap-1"><Wrench className="h-3.5 w-3.5" /> {tools.length} tools</span>
+          {tools.length > 0 && <span className="inline-flex items-center gap-1"><Wrench className="h-3.5 w-3.5" /> {tools.length} tools</span>}
         </span>
-        <span className="inline-flex items-center gap-1 font-mono text-[10px] text-white/45">
-          v{pkg.version || "—"} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+        <span className="inline-flex items-center gap-1 font-mono text-[10px] text-white/65">
+          {pkg.version ? "v" + pkg.version : "Details"} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
         </span>
       </div>
     </Link>
@@ -182,16 +179,11 @@ export function McpRegistryClient({
       .filter((pkg) => !query || searchableText(pkg).includes(query))
       .sort((a, b) => {
         if (sortBy === "stars") return (b.githubStars || 0) - (a.githubStars || 0);
-        if (sortBy === "updated") return Date.parse(b.githubUpdatedAt || "") - Date.parse(a.githubUpdatedAt || "");
+        if (sortBy === "updated") return (Date.parse(b.githubUpdatedAt || "") || 0) - (Date.parse(a.githubUpdatedAt || "") || 0);
         return 0;
       });
   }, [packages, deferredSearch, activeCategory, sortBy]);
 
-  const freshCount = useMemo(() => packages.filter((pkg) => isFresh(pkg.lastSyncedAt)).length, [packages]);
-  const validatedCount = useMemo(
-    () => packages.filter(isManifestValidated).length,
-    [packages],
-  );
   const browsing = !deferredSearch.trim() && activeCategory === "all" && sortBy === "recommended";
   const sortedPackages = sortBy === "recommended" ? rankedRegistryItems(processedPackages) : processedPackages;
   const visiblePackages = browsing
@@ -199,67 +191,29 @@ export function McpRegistryClient({
     : sortedPackages.slice(0, visibleCount);
 
   return (
-    <main className="min-h-screen bg-background pb-20 pt-24">
-      <section className="runtime-grid border-b border-white/[0.08] px-4 py-10 sm:px-6 md:py-16 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <Link href="/hub" className="focus-ring inline-flex items-center gap-2 text-sm text-white/40 transition-colors hover:text-white">
-                <ArrowLeft className="h-4 w-4" /> Distribution Hub
-              </Link>
-              <p className="section-kicker mt-7 md:mt-10">01 / Physical interface registry</p>
-              <h1 className="mt-4 text-4xl font-semibold tracking-[-0.045em] text-white sm:text-5xl md:text-6xl">{heading}</h1>
-              <p className="mt-5 max-w-2xl text-pretty text-base leading-relaxed text-white/50 md:text-lg">
-                {introduction || "Find the typed tools that connect an agent to a robot, sensor, device, or physical system. Inspect every interface before granting hardware access."}
-              </p>
-              {snapshotDate && <RegistrySnapshotNotice date={snapshotDate} />}
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
-              <Link href="/hub/skills" className="focus-ring inline-flex items-center justify-center gap-2 border border-white/15 px-5 py-3 text-sm text-white/60 transition-colors hover:border-physical-orange/40 hover:text-white">
-                Need behavior? Browse Skills <ArrowRight className="h-4 w-4 text-physical-orange" />
-              </Link>
-              <Link href="/mcp-hub/publish" className="focus-ring inline-flex items-center justify-center gap-2 bg-cognitive-cyan px-5 py-3 text-sm font-semibold text-[#021012] transition-colors hover:bg-white">
-                <Plus className="h-4 w-4" /> Publish MCP
-              </Link>
-            </div>
-          </div>
-
-          <dl className="mt-9 grid border border-white/10 bg-[#050708] sm:mt-12 sm:grid-cols-3">
-            {[
-              ["Registry packages", loading || loadError ? "—" : packages.length.toLocaleString()],
-              ["Synced ≤ 6 days", loading || loadError ? "—" : freshCount.toLocaleString()],
-              ["Validated manifests", loading || loadError ? "—" : validatedCount.toLocaleString()],
-            ].map(([label, value], index) => (
-              <div key={label} className={`p-5 sm:p-6 ${index < 2 ? "border-b border-white/10 sm:border-b-0 sm:border-r" : ""}`}>
-                <dt className="runtime-label">{label}</dt>
-                <dd className="mt-2 font-mono text-xl text-white">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+    <main className="rc-registry min-h-screen pb-20">
+      <RegistryHero kind="mcps" heading={heading} introduction={introduction} snapshotDate={snapshotDate} />
 
       <section className="px-4 pt-8 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-3 md:grid-cols-[1fr_220px]">
             <label className="relative block">
               <span className="sr-only">Search Hardware MCPs</span>
-              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-white/30" />
+              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-white/65" />
               <input
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Search interfaces, tools, hardware, or publishers"
-                className="h-14 w-full border border-white/10 bg-[#0a0e10] pl-12 pr-4 text-sm text-white placeholder:text-white/30 focus:border-cognitive-cyan/50 focus:outline-none"
+                placeholder="Search MCPs or repos"
+                className="h-14 w-full border border-white/10 bg-[#0a0e10] pl-12 pr-4 text-sm text-white placeholder:text-white/65 focus:border-cognitive-cyan/50 focus:outline-none"
               />
             </label>
             <label className="relative block">
               <span className="sr-only">Sort Hardware MCPs</span>
               <select value={sortBy} onChange={(event) => setSortBy(event.target.value)} className="h-14 w-full border border-white/10 bg-[#0a0e10] px-4 text-sm text-white/65 focus:border-cognitive-cyan/50 focus:outline-none">
                 <option value="recommended">Recommended</option>
-                <option value="updated">Recently updated source</option>
+                {packages.some(item => item.githubUpdatedAt) && <option value="updated">Recently updated source</option>}
                 <option value="stars">Most GitHub stars</option>
               </select>
-              <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
             </label>
           </div>
 
@@ -268,8 +222,8 @@ export function McpRegistryClient({
               <button
                 key={category.id}
                 type="button"
-                onClick={() => setActiveCategory(category.id)}
-                className={`focus-ring flex-none border px-4 py-2.5 text-sm transition-colors ${activeCategory === category.id ? "border-cognitive-cyan/50 bg-cognitive-cyan/[0.08] text-cognitive-cyan" : "border-white/10 bg-white/[0.025] text-white/45 hover:border-white/20 hover:text-white"}`}
+                aria-pressed={activeCategory === category.id} onClick={() => setActiveCategory(category.id)}
+                className={`focus-ring flex-none border px-4 py-2.5 text-sm transition-colors ${activeCategory === category.id ? "border-cognitive-cyan/50 bg-cognitive-cyan/[0.08] text-cognitive-cyan" : "border-white/10 bg-white/[0.025] text-white/65 hover:border-white/20 hover:text-white"}`}
               >
                 {category.label} <span className="ml-2 font-mono text-[10px] opacity-60">{loadError ? "—" : categoryCounts[category.id] || 0}</span>
               </button>
@@ -277,24 +231,24 @@ export function McpRegistryClient({
           </div>
 
           {!loadError && <RegistryCategories kind="mcps" items={packages} />}
-          <div className="mt-10 flex items-center justify-between border-b border-white/[0.08] pb-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">
-              {loading ? "Indexing registry" : loadError ? "Registry data unavailable" : `${processedPackages.length.toLocaleString()} interfaces matched`}
+          <div className="mt-7 flex items-center justify-between pb-4">
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/65">
+              {loading ? "Indexing registry" : loadError ? "Registry data unavailable" : `${processedPackages.length.toLocaleString("en-US")} interfaces matched`}
             </p>
-            <span className="hidden items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-white/20 sm:inline-flex">
+            <span className="hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-white/65 sm:inline-flex">
               <ShieldCheck className="h-3.5 w-3.5" /> inspect before execute
             </span>
           </div>
 
           {loading ? (
-            <div className="grid gap-px bg-white/10 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {Array.from({ length: 6 }).map((_, index) => <div key={index} className="h-[320px] animate-pulse bg-[#080b0c]" />)}
             </div>
           ) : loadError ? (
             <RegistryMessage icon={Cpu} title="Registry temporarily unavailable" description="The package index could not be loaded. This is a service interruption, not an empty catalog. Please retry shortly." />
           ) : visiblePackages.length > 0 ? (
             <>
-              <div className="grid min-w-0 gap-px bg-white/10 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {visiblePackages.map((pkg, index) => <PackageCard key={pkg.id} pkg={pkg} number={(browsing ? (initialPage - 1) * PAGE_SIZE : 0) + index + 1} />)}
               </div>
               {browsing && <RegistryPagination basePath={basePath} page={initialPage} pages={Math.ceil(processedPackages.length / PAGE_SIZE)} />}
@@ -318,7 +272,7 @@ export function McpRegistryClient({
           <div className="mt-16 grid border border-white/10 bg-[#080b0c] lg:grid-cols-[1fr_auto] lg:items-center">
             <div className="p-6 sm:p-8">
               <p className="runtime-label">Publishable interface contract</p>
-              <div className="mt-5 flex flex-wrap gap-x-8 gap-y-3 text-sm text-white/50">
+              <div className="mt-5 flex flex-wrap gap-x-8 gap-y-3 text-sm text-white/65">
                 <span className="inline-flex items-center gap-2"><Layers3 className="h-4 w-4 text-cognitive-cyan" /> Typed MCP tools</span>
                 <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-cognitive-cyan" /> Declared hardware scope</span>
                 <span className="inline-flex items-center gap-2"><Terminal className="h-4 w-4 text-cognitive-cyan" /> Sandbox test path</span>
@@ -339,7 +293,7 @@ function RegistryMessage({ icon: Icon, title, description, action }: { icon: typ
     <div className="border-x border-b border-white/10 bg-[#080b0c] px-6 py-20 text-center">
       <Icon className="mx-auto h-8 w-8 text-cognitive-cyan" />
       <h2 className="mt-5 text-xl font-semibold text-white">{title}</h2>
-      <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/45">{description}</p>
+      <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/65">{description}</p>
       {action && <button type="button" onClick={action} className="focus-ring mt-6 text-sm text-cognitive-cyan hover:text-white">Clear search and filters</button>}
     </div>
   );

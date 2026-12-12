@@ -9,8 +9,10 @@ const requireRegistry = process.env.ROSCLAW_REQUIRE_REGISTRY !== "0";
 const errors = [];
 
 const expectedPages = [
-  ["/", "Give AI a Body."],
-  ["/start", "Choose your first outcome."],
+  ["/", "Physical AI Infrastructure"],
+  ["/zh", "物理 AI 基础设施"],
+  ["/zh/flywheel", "数据底座"],
+  ["/start", "Start with ROSClaw."],
   ["/native-agent", "An Agent that understands the body"],
   ["/safety", "No model output directly controls a robot."],
   ["/integrations", "Keep one governed body boundary."],
@@ -18,14 +20,14 @@ const expectedPages = [
   ["/apps", "Tasks without device-specific control."],
   ["/evidence", "Claims point to inspectable records."],
   ["/status", "Canonical product status"],
-  ["/hub", "Interfaces expose the body."],
+  ["/hub", "Physical AI Hub"],
   ["/hub/mcps", "Hardware MCPs"],
   ["/hub/skills", "Behavior package registry"],
   ["/hub/twins", "Simulation is evidence"],
   ["/hub/models", "No installable catalog is published."],
   ["/runtime", "Reason freely. Execute through a governed boundary."],
   ["/docs", "ROSClaw Docs"],
-  ["/flywheel", "Praxis Data Flywheel"],
+  ["/flywheel", "How robots learn from experience."],
 ];
 
 function assert(condition, message) {
@@ -101,14 +103,24 @@ const root = await request("/");
 if (root) {
   const html = await root.text();
   for (const phrase of [
-    "Give AI a Body.",
-    "Let Experience Drive Evolution.",
-    "One Runtime. Two Loops.",
-    "Any Agent. Any Body. One Runtime.",
-    "Teach Once. Embody Anywhere.",
+    "Data foundation",
+    "Self-evolution",
+    "Lightweight core",
+    "TASK_VERIFIED",
+    "Reviewed snapshot",
+    "/brand/robot-arm.webp",
+    "/community/wechat-official-account.jpg",
   ]) {
     assert(html.includes(phrase), `Homepage is missing brand language: ${phrase}`);
   }
+  const guide = await request("/flywheel");
+  const preview = await request("/start?path=preview");
+  const previewHtml = await preview?.text();
+  const guideHtml = await guide?.text();
+  for (const phrase of ["MCAP", "PowerContext", "ContactPush", "/start?path=preview"]) {
+    assert(guideHtml?.includes(phrase), `Missing preview evidence: ${phrase}`);
+  }
+  assert(previewHtml?.includes("git checkout --detach "), "Preview must specify a separate pinned source checkout.");
   const requiredHeaders = {
     "content-security-policy": "frame-ancestors 'none'",
     "permissions-policy": "camera=()",

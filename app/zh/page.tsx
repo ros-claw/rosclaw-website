@@ -3,13 +3,24 @@ import { HeroSection } from "@/components/hero-section";
 import { ProductHomeSections } from "@/components/product-home-sections";
 import { Footer } from "@/components/footer";
 
+const title = "ROSClaw | 物理 AI 基础设施";
+const description = "连接智能体和机器人的开源基础设施。了解 ROSClaw 的轻量核心、物理数据底座，以及如何通过验证和审核复用经验。";
+
 export const metadata: Metadata = {
-  title: "ROSClaw | 赋予 AI 身体，让实践驱动进化",
-  description: "面向具身智能体的 Physical AI Runtime。任意智能体，任意本体，一个运行时。",
+  title, description,
   alternates: { canonical: "/zh", languages: { en: "/", "zh-CN": "/zh" } },
-  openGraph: { locale: "zh_CN", title: "ROSClaw | 赋予 AI 身体，让实践驱动进化" },
+  openGraph: { title, description, locale: "zh_CN" },
+  twitter: { title, description, card: "summary_large_image" },
 };
 
 export default function ChineseHome() {
-  return <main className="relative min-h-screen"><HeroSection locale="zh"/><ProductHomeSections locale="zh"/><Footer locale="zh" showWeChat /></main>;
+  return (
+    <div lang="zh-CN">
+      <main className="rc-main">
+        <HeroSection locale="zh" />
+        <ProductHomeSections locale="zh" />
+      </main>
+      <Footer locale="zh" showWeChat />
+    </div>
+  );
 }

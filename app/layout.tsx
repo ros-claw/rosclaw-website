@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
-import { JetBrains_Mono } from "next/font/google";
+import { GeistMono } from "geist/font/mono";
 import { Navbar } from "@/components/navbar";
 import { Analytics } from "@vercel/analytics/next";
 import { releaseManifest } from "@/content/release-manifest";
 import "./globals.css";
+import "./platform.css";
 
 const structuredData = [
   {
@@ -18,7 +19,7 @@ const structuredData = [
     downloadUrl: "https://www.rosclaw.io/get",
     installUrl: "https://www.rosclaw.io/start",
     license: "https://github.com/ros-claw/rosclaw/blob/main/LICENSE",
-    description: "The Physical AI Runtime for Embodied Agents: governed action, verified experience, physical memory, and skill evolution.",
+    description: "Open-source infrastructure for connecting agents to robots, verifying actions and learning from physical data.",
     url: "https://www.rosclaw.io/",
     codeRepository: releaseManifest.repository,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -27,17 +28,11 @@ const structuredData = [
   { "@context": "https://schema.org", "@type": "WebSite", name: "ROSClaw", url: "https://www.rosclaw.io/" },
 ];
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.rosclaw.io"),
-  title: "ROSClaw | The Physical AI Runtime for Embodied Agents",
+  title: "ROSClaw | Physical AI Infrastructure",
   description:
-    "Give AI a Body. Let Experience Drive Evolution. Governed action, verified experience, physical memory, and evolving skills for embodied agents.",
+    "Open-source infrastructure for connecting agents to robots, verifying actions and learning from physical data.",
   keywords: [
     "ROSClaw",
     "Physical AI",
@@ -76,24 +71,24 @@ export const metadata: Metadata = {
   verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
   robots: "index, follow",
   openGraph: {
-    title: "ROSClaw — Give AI a Body. Let Experience Drive Evolution.",
+    title: "ROSClaw | Physical AI Infrastructure",
     description:
-      "The Physical AI Runtime for Embodied Agents. Any Agent. Any Body. One Runtime.",
+      "Open-source infrastructure for connecting agents to robots, verifying actions and learning from physical data.",
     type: "website",
     locale: "en_US",
     siteName: "ROSClaw",
   },
   twitter: {
     card: "summary_large_image",
-    title: "ROSClaw | Give AI a Body. Let Experience Drive Evolution.",
+    title: "ROSClaw | Physical AI Infrastructure",
     description:
-      "The Physical AI Runtime for Embodied Agents. Governed action and verified experience.",
+      "Open-source infrastructure for connecting agents to robots, verifying actions and learning from physical data.",
     creator: "@rosclaw",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#060809",
+  themeColor: "#050607",
   colorScheme: "dark",
 };
 
@@ -105,7 +100,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body
-        className={`${GeistSans.variable} ${jetbrainsMono.variable} font-sans antialiased bg-background text-foreground`}
+        className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased bg-background text-foreground`}
       >
         <script
           type="application/ld+json"

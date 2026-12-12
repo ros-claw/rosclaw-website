@@ -25,9 +25,9 @@ export default function NativeAgentPage() {
         <div className="mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-[0.82fr_1.18fr] lg:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-3"><StatusBadge status="Experimental" /><span className="font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">Main · {shortCommit(releaseManifest.main.commit)}</span></div>
-            <p className="section-kicker mt-8">ROSClaw Native Agent</p>
+            <p className="section-kicker mt-8">Legacy Native Agent · Pre-1.5</p>
             <h1 className="mt-5 text-balance text-4xl font-semibold leading-[1.02] tracking-[-0.05em] text-white sm:text-6xl">An Agent that understands the body it is operating.</h1>
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/55">Mission-first interaction in the terminal, with context control, worker delegation, model-provider choice, approval gates, and receipts.</p>
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/55">This terminal client belongs to the older Main snapshot. The 1.5 preview removes the embedded agent and TUI. <Link className="text-cognitive-cyan" href="/flywheel#core">Explore external agent integration →</Link></p>
             <p className="mt-5 border-l-2 border-physical-orange pl-4 text-sm leading-relaxed text-white/62">The Agent can propose physical work. It cannot bypass rosclawd, policy, executor limits, or operator approval.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row"><Link href="/start?path=native-agent" className="focus-ring inline-flex min-h-12 items-center justify-center gap-2 bg-cognitive-cyan px-6 font-semibold text-[#021012]">Start on Main <ArrowRight className="h-4 w-4" /></Link><Link href="#architecture" className="focus-ring inline-flex min-h-12 items-center justify-center border border-white/15 px-6 text-sm text-white/70">Inspect architecture</Link></div>
           </div>

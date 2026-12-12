@@ -4,7 +4,7 @@ import { Footer } from "@/components/footer";
 import { StatusBadge } from "@/components/status/status-badge";
 
 const cognitive = [
-  [BrainCircuit, "Native Agent", "Owns the mission, reasons over observations, and proposes bounded work.", "Experimental"],
+  [BrainCircuit, "External agent", "Codex or Claude Code can propose work through the ROSClaw Harness plugin.", "Experimental"],
   [TerminalSquare, "Tools + workers", "Calls MCP tools and delegates specialist tasks while preserving mission context.", "Experimental"],
   [Cpu, "Model providers", "Pluggable reasoning providers supply cognition, never physical authority.", "Developer Observed"],
 ] as const;
@@ -16,7 +16,7 @@ const physical = [
 
 export default function RuntimePage() {
   return <main className="min-h-screen bg-[#060809] pt-16">
-    <section className="runtime-grid border-b border-white/[0.08] px-4 py-20 sm:px-6 md:py-28 lg:px-8"><div className="mx-auto max-w-[1440px]"><p className="section-kicker">Runtime architecture</p><h1 className="mt-5 max-w-5xl text-balance text-4xl font-semibold tracking-[-0.05em] text-white sm:text-6xl">Reason freely. Execute through a governed boundary.</h1><p className="mt-6 max-w-3xl text-lg leading-relaxed text-white/52">ROSClaw is two connected lanes: a cognitive runtime for missions, tools, context, and workers; a physical runtime for policy, approvals, executors, verification, and receipts.</p></div></section>
+    <section className="runtime-grid border-b border-white/[0.08] px-4 py-20 sm:px-6 md:py-28 lg:px-8"><div className="mx-auto max-w-[1440px]"><p className="section-kicker">Runtime architecture</p><h1 className="mt-5 max-w-5xl text-balance text-4xl font-semibold tracking-[-0.05em] text-white sm:text-6xl">Reason freely. Execute through a governed boundary.</h1><p className="mt-6 max-w-3xl text-lg leading-relaxed text-white/52">An agent proposes work. ROSClaw checks authorization, dispatches the action and records the result. The 1.5 preview uses external agents and a smaller local runtime. <Link className="text-cognitive-cyan" href="/flywheel#core">Explore the 1.5 architecture →</Link></p></div></section>
     <section className="px-4 py-20 sm:px-6 md:py-28 lg:px-8"><div className="mx-auto max-w-[1440px]">
       <div className="grid gap-8 lg:grid-cols-2">
         <RuntimeLane title="Cognitive lane" kicker="Reason + propose" accent="cyan" items={cognitive}/>

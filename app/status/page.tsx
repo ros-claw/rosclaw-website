@@ -24,7 +24,7 @@ export default function StatusPage() {
               <h1 className="mt-4 text-4xl font-semibold text-white sm:text-5xl">v{release.version} {release.maturity}</h1>
             </div>
             <p className="max-w-2xl text-base leading-relaxed text-white/55 lg:justify-self-end lg:text-lg">
-              This page is generated from the same versioned status source used by the core README and release checks. Candidate support never replaces current support without qualifying evidence.
+              This matrix covers the pinned Alpha release. The <Link href="/flywheel" className="text-cognitive-cyan">1.5 source preview</Link> has a separate installation path and feature set.
             </p>
           </div>
 
