@@ -32,8 +32,10 @@ CATEGORIES = {
     "human-robot-interaction": "Human-Robot Interaction",
 }
 SOURCE_HOSTS = {"github.com", "registry.modelcontextprotocol.io"}
+# A token prefix must start outside an ASCII identifier. Otherwise a public
+# slug such as "risk-assessment-checklist-reviewer" looks like a key.
 SENSITIVE_TEXT = re.compile(
-    r"(?i)gh[pousr]_[\w]{20,}|github_pat_[\w]{20,}|sk-[\w-]{20,}|"
+    r"(?i)gh[pousr]_[\w]{20,}|github_pat_[\w]{20,}|(?<![a-z0-9_])sk-[\w-]{20,}|"
     r"eyJ[\w-]+\.[\w-]+\.[\w-]+|(?:api[_ -]?key|token|secret|password)\s*[:=]\s*\S+"
 )
 
